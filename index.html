@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AgenciaCheck NL</title>
+<meta name="description" content="Reseñas y ranking de agencias de trabajo temporal en Países Bajos, escritas por trabajadores.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+  --bg:#E9EDF1; --surface:#F7F9FB; --ink:#1E2A36; --muted:#5C6978; --line:#D3DAE2;
+  --accent:#86CBF3; --accent-ink:#0B2B42; --accent-soft:#D9EEFB; --accent-text:#16699F;
+  --star:#F2B01E; --star-off:#C9D1DA; --bad:#B3261E; --shade:rgba(20,30,40,.5);
+  --font-display:"Space Grotesk","Inter",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#12181E; --surface:#1B232B; --ink:#E7EDF2; --muted:#9BA8B5; --line:#2B3640;
+  --accent:#86CBF3; --accent-ink:#0B2B42; --accent-soft:#1D2F3E; --accent-text:#8FD0F7;
+  --star:#F2B01E; --star-off:#37444F; --bad:#FF8A80; --shade:rgba(0,0,0,.7); color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-top:max(20px,env(safe-area-inset-top,0px));padding-bottom:max(48px,env(safe-area-inset-bottom,0px))}
+.wrap{width:100%;max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;line-height:1.15}
+h1{font-size:28px;letter-spacing:-.01em}
+h2{font-size:20px}
+h3{font-size:16px}
+p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent-text)}
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.tag{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;font-weight:600;min-height:44px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:36px;padding:6px 10px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+.head{display:flex;flex-direction:column;gap:6px}
+.head .brand{font-family:var(--font-display);font-weight:700;color:var(--accent-text);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.notice{background:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:14px}
+.search{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:11px 12px;min-height:44px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:500;min-height:36px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:0 -2px;-webkit-overflow-scrolling:touch}
+.tab{flex:none;border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;font-weight:500;min-height:40px}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.list{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:inherit}
+a.card:hover{border-color:var(--accent-text)}
+.pos{font-family:var(--font-display);font-weight:700;font-size:20px;min-width:28px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pos.top{color:var(--accent-text)}
+.grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.name{font-family:var(--font-display);font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.score{text-align:right;font-family:var(--font-display);font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
+.score small{display:block;font:500 11px var(--font-body);color:var(--muted)}
+.stars{position:relative;display:inline-block;color:var(--star-off);letter-spacing:1px;line-height:1;white-space:nowrap}
+.stars-fill{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:var(--star)}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:12px;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.crit{display:grid;grid-template-columns:130px 1fr 34px;gap:10px;align-items:center;font-size:14px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.num{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+.contact{display:flex;flex-direction:column;gap:10px;font-size:14px}
+.review{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.review .txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.photos{display:flex;gap:8px;flex-wrap:wrap}
+.photos img{width:104px;height:104px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;background:var(--line)}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;background:var(--line)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:22px 16px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;color:var(--muted)}
+#sheet{position:fixed;inset:0;background:var(--shade);z-index:20;display:flex;align-items:flex-end;justify-content:center;padding-top:env(safe-area-inset-top,0px)}
+#sheet[hidden],#lightbox[hidden],[hidden]{display:none!important}
+.sheet-in{background:var(--bg);width:100%;max-width:680px;max-height:92%;overflow:auto;border-radius:16px 16px 0 0;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label,.field .lbl{font-weight:600;font-size:14px}
+.input,.field textarea,.field select{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;min-height:44px}
+.field textarea{min-height:110px;resize:vertical}
+.field textarea.short{min-height:64px}
+.block{display:flex;flex-direction:column;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.rate{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rate .st{display:flex;gap:2px}
+.rate .st button{border:0;background:transparent;font-size:30px;line-height:1;padding:4px 5px;color:var(--star-off);min-width:44px;min-height:44px}
+.rate .st button.on{color:var(--star)}
+.err{color:var(--bad);font-size:13px;font-weight:600}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumbs div{position:relative}
+.thumbs img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.thumbs button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--surface);line-height:1;padding:0}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.check input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--accent-text)}
+#lightbox{position:fixed;inset:0;background:var(--shade);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
+#lightbox img{max-width:100%;max-height:100%;border-radius:8px}
+@media (max-width:420px){.crit{grid-template-columns:104px 1fr 30px}.score{font-size:19px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="flash" class="notice" role="status" hidden></div>
+  <div id="status" class="notice" hidden></div>
+  <section id="home" class="wrap" style="gap:16px"></section>
+  <section id="detail" class="wrap" style="gap:16px" hidden></section>
+  <p class="small muted">Opiniones personales. Todo se revisa antes de publicarse.</p>
+</div>
+<div id="sheet" hidden><div class="sheet-in" id="sheet-in" role="dialog" aria-modal="true"></div></div>
+<div id="lightbox" hidden><img alt="Foto ampliada"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+  var $ = function(s,el){return (el||document).querySelector(s)};
+  var esc = function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var CATS = [
+    ['pay','Pagos','¿Pagan a tiempo? ¿Hubo errores en la nómina?'],
+    ['housing','Alojamiento','¿Cómo es la habitación, la limpieza, la calefacción? ¿Cuántas personas por cuarto?'],
+    ['transport','Transporte','¿Hay transporte al trabajo? ¿Cuánto cuesta y es puntual?'],
+    ['treat','Trato','¿Cómo tratan los coordinadores y la oficina?'],
+    ['work','Horas de trabajo','¿Te dan las horas del contrato? ¿Hay cancelaciones de turnos?']
+  ];
+  var TABS = [['resumen','Resumen']].concat(CATS.map(function(c){return [c[0],c[1]]})).concat([['fotos','Fotos'],['exp','Experiencias']]);
+  var KINDS = [['phone','Teléfono'],['whatsapp','WhatsApp'],['email','Correo'],['address','Dirección'],['web','Página web']];
+  var SORTS = [['rating','Mejor puntuadas'],['pay','Mejores pagos'],['housing','Mejor alojamiento'],['transport','Mejor transporte'],['count','Más opiniones'],['new','Más nuevas']];
+  var BUCKET = 'alojamientos', MAXPHOTOS = 4;
+  var cfg = window.AGENCIACHECK || {};
+  var sb = null;
+  var agencies=[], reviews=[], contacts=[], loaded=false, failed=null;
+  var sortBy='rating', query='', revealed={}, confirmDel=null, form=null, lastLoad=0, tab='resumen', lastId=null, flashTimer=null;
+
+  /* ---------- Utilidades ---------- */
+  function ls(k,v){try{if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v)}catch(e){return null}}
+  function mineIds(){try{return JSON.parse(ls('ac-mine')||'[]')}catch(e){return []}}
+  function hex(buf){return Array.prototype.map.call(new Uint8Array(buf),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
+  function token(){
+    var t=ls('ac-token');
+    if(!t){var a=new Uint8Array(16);crypto.getRandomValues(a);t=hex(a);ls('ac-token',t)}
+    return t;
+  }
+  function sha256(s){
+    if(!(window.crypto&&crypto.subtle)) return Promise.resolve(null);
+    return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(hex);
+  }
+  function uuid(){
+    if(window.crypto&&crypto.randomUUID) return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16)});
+  }
+  function stars(v){
+    v=Number(v)||0;
+    var w=Math.max(0,Math.min(5,v))/5*100;
+    return '<span class="stars" role="img" aria-label="'+(v?v.toFixed(1)+' de 5':'Sin valoraciones')+'"><span class="stars-fill" style="width:'+w+'%">★★★★★</span>★★★★★</span>';
+  }
+  function fmt(v){return v==null?'–':Number(v).toFixed(1).replace('.',',')}
+  function dateStr(iso){try{return new Date(iso).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}}
+  function safePhoto(u){
+    var base=String(cfg.url||'').replace(/\/+$/,'')+'/storage/v1/object/public/'+BUCKET+'/';
+    return typeof u==='string'&&u.indexOf(base)===0;
+  }
+  function catName(k){var c=CATS.filter(function(x){return x[0]===k})[0];return c?c[1]:k}
+  function isCat(k){return CATS.some(function(c){return c[0]===k})}
+  function validRating(v){v=Number(v);return v>=1&&v<=5?v:0}
+  function shown(r){return (r.reports||0)<3||revealed[r.id]}
+  function flash(msg){
+    var f=$('#flash');f.textContent=msg;f.hidden=false;window.scrollTo(0,0);
+    clearTimeout(flashTimer);flashTimer=setTimeout(function(){f.hidden=true},12000);
+  }
+
+  /* ---------- Cálculo del ranking ---------- */
+  function stats(){
+    var by={}, g={}, all=0, allN=0;
+    agencies.forEach(function(a){by[a.id]={n:0,sum:0,cs:{},cn:{}}});
+    reviews.forEach(function(r){
+      var s=by[r.agency_id]; if(!s) return;
+      var o=Number(r.overall)||0;
+      s.n++; s.sum+=o; all+=o; allN++;
+      CATS.forEach(function(c){
+        var v=validRating(r.ratings&&r.ratings[c[0]]);
+        if(v){
+          s.cs[c[0]]=(s.cs[c[0]]||0)+v; s.cn[c[0]]=(s.cn[c[0]]||0)+1;
+          g[c[0]]=g[c[0]]||{s:0,n:0}; g[c[0]].s+=v; g[c[0]].n++;
+        }
+      });
+    });
+    var C=allN?all/allN:3, m=3;
+    Object.keys(by).forEach(function(id){
+      var s=by[id];
+      s.avg=s.n?s.sum/s.n:null;
+      s.rank=s.n?(s.n*s.avg+m*C)/(s.n+m):-1;
+      s.cat={}; s.catRank={};
+      CATS.forEach(function(c){
+        var k=c[0], n=s.cn[k]||0, gc=g[k]&&g[k].n?g[k].s/g[k].n:3;
+        s.cat[k]=n?s.cs[k]/n:null;
+        s.catRank[k]=n?(n*s.cat[k]+m*gc)/(n+m):-1;
+      });
+    });
+    return by;
+  }
+
+  /* ---------- Carga de datos ---------- */
+  function load(){
+    return Promise.all([
+      sb.from('agencies').select('id,name,city,phone,website,created_at'),
+      sb.from('reviews').select('id,agency_id,ratings,notes,overall,text,photos,reports,created_at').order('created_at',{ascending:false}).limit(1000),
+      sb.from('contacts').select('id,agency_id,kind,value,created_at')
+    ]).then(function(r){
+      if(r[0].error) throw r[0].error;
+      if(r[1].error) throw r[1].error;
+      agencies=r[0].data||[]; reviews=r[1].data||[]; contacts=r[2].error?[]:(r[2].data||[]);
+      loaded=true; failed=null; lastLoad=Date.now(); render();
+    }).catch(function(){
+      failed='No se pudieron cargar los datos. Comprueba tu conexión y recarga la página.'; render();
+    });
+  }
+
+  /* ---------- Pantallas ---------- */
+  function route(){var h=location.hash||''; return h.indexOf('#agencia-')===0?h.slice(9):null}
+
+  function render(){
+    var st=$('#status');
+    if(failed){st.hidden=false;st.textContent=failed} else st.hidden=true;
+    var id=route(), a=id&&agencies.filter(function(x){return x.id===id})[0];
+    if(id!==lastId){tab='resumen';lastId=id}
+    $('#home').hidden=!!a; $('#detail').hidden=!a;
+    if(a) renderDetail(a); else renderHome();
+  }
+
+  function renderHome(){
+    var by=stats(), list=agencies.slice();
+    var q=query.trim().toLowerCase();
+    if(q) list=list.filter(function(a){return (a.name+' '+(a.city||'')).toLowerCase().indexOf(q)>-1});
+    list.sort(function(x,y){
+      var X=by[x.id],Y=by[y.id];
+      if(sortBy==='count') return Y.n-X.n||Y.rank-X.rank;
+      if(sortBy==='new') return (y.created_at||'')<(x.created_at||'')?-1:1;
+      if(isCat(sortBy)) return Y.catRank[sortBy]-X.catRank[sortBy]||Y.n-X.n;
+      return Y.rank-X.rank||Y.n-X.n;
+    });
+    var ranked=sortBy==='rating'||isCat(sortBy);
+    var h='<div class="head"><span class="brand">AgenciaCheck NL</span><h1>Agencias de trabajo en Países Bajos</h1><p class="muted">Opiniones reales de trabajadores. Anónimo.</p></div>';
+    h+='<input class="search" id="q" type="search" placeholder="Busca tu agencia por nombre o ciudad" value="'+esc(query)+'" aria-label="Buscar agencia">';
+    h+='<div class="seg" role="group" aria-label="Ordenar">'+SORTS.map(function(o){return '<button data-sort="'+o[0]+'" aria-pressed="'+(sortBy===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>';
+    if(!loaded&&!failed){
+      h+='<div class="empty"><p>Cargando agencias…</p></div>';
+    } else if(loaded&&!agencies.length){
+      h+='<div class="empty"><h3 style="color:var(--ink)">Todavía no hay ninguna agencia</h3><p>Añade la primera.</p></div>';
+    } else if(loaded&&!list.length){
+      h+='<div class="empty"><p>No hay «'+esc(query)+'». Puedes añadirla abajo.</p></div>';
+    } else if(loaded){
+      h+='<ol class="list">'+list.map(function(a,i){
+        var s=by[a.id], cat=isCat(sortBy), sc=cat?s.cat[sortBy]:s.avg;
+        var has=cat?s.catRank[sortBy]>=0:s.n>0, top=ranked&&has&&i<3&&!q;
+        return '<li><a class="card" href="#agencia-'+esc(a.id)+'"><span class="pos'+(top?' top':'')+'">'+(ranked&&has?(i+1):'')+'</span>'+
+          '<span class="grow"><span class="name">'+esc(a.name)+'</span>'+
+          '<span class="small muted">'+esc(a.city||'Ciudad sin indicar')+' · '+(s.n===0?'Sin reseñas todavía':(s.n===1?'1 reseña':s.n+' reseñas'))+'</span>'+
+          '<span>'+stars(sc)+'</span></span>'+
+          '<span class="score">'+fmt(sc)+(cat?'<small>'+esc(catName(sortBy))+'</small>':'')+'</span></a></li>';
+      }).join('')+'</ol>';
+    }
+    if(loaded) h+='<div class="panel"><h2>¿No ves tu agencia?</h2><p class="muted">Escríbela aquí y la añadimos.</p><div class="row"><button class="btn primary" id="add-agency">Añadir mi agencia</button></div></div>';
+    var keep=document.activeElement&&document.activeElement.id==='q';
+    $('#home').innerHTML=h;
+    if(keep){var qi=$('#q');qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}
+  }
+
+  function contactLine(kind,value){
+    var k=KINDS.filter(function(x){return x[0]===kind})[0], label=k?k[1]:kind, v=esc(value), main=v;
+    if(kind==='phone'||kind==='whatsapp') main='<a href="tel:'+esc(String(value).replace(/[^\d+]/g,''))+'">'+v+'</a>';
+    else if(kind==='email'&&/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(value)) main='<a href="mailto:'+v+'">'+v+'</a>';
+    else if(kind==='web'){var u=/^https?:\/\//i.test(value)?value:'https://'+value; main='<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+v+'</a>'}
+    return '<div class="row between"><span style="min-width:0;overflow-wrap:anywhere"><span class="muted small">'+label+'</span><br><strong>'+main+'</strong></span><button class="btn sm" data-copy="'+v+'">Copiar</button></div>';
+  }
+
+  function reviewCard(r,mine){
+    var hid=!shown(r), isMine=mine.indexOf(r.id)>-1;
+    var b='<div class="review"><div class="row between"><span>'+stars(r.overall)+' <strong>'+fmt(r.overall)+'</strong></span><span class="small muted">Anónimo · '+dateStr(r.created_at)+'</span></div>';
+    if(hid){
+      b+='<p class="muted small">Varias personas han denunciado esta reseña.</p><div><button class="btn sm" data-reveal="'+esc(r.id)+'">Mostrar de todos modos</button></div>';
+    } else {
+      b+='<div class="chips">'+CATS.filter(function(c){return validRating(r.ratings&&r.ratings[c[0]])}).map(function(c){return '<span class="chip">'+c[1]+' '+validRating(r.ratings[c[0]])+'/5</span>'}).join('')+'</div>';
+      if(r.text) b+='<p class="txt">'+esc(r.text)+'</p>';
+      var ph=(r.photos||[]).filter(safePhoto);
+      if(ph.length) b+='<div class="photos">'+ph.map(function(p,i){return '<img src="'+esc(p)+'" alt="Foto del alojamiento '+(i+1)+'" loading="lazy" data-zoom="1">'}).join('')+'</div>';
+      b+='<div class="row">';
+      if(isMine){
+        b+=confirmDel===r.id?'<span class="small">¿Eliminar tu reseña?</span><button class="btn sm" data-del-yes="'+esc(r.id)+'">Sí, eliminar</button><button class="btn sm ghost" data-del-no="1">Cancelar</button>':'<button class="btn sm ghost" data-del="'+esc(r.id)+'">Eliminar mi reseña</button>';
+      } else b+='<button class="btn sm ghost" data-report="'+esc(r.id)+'">Denunciar</button>';
+      b+='</div>';
+    }
+    return b+'</div>';
+  }
+
+  function renderDetail(a){
+    var by=stats()[a.id], mine=mineIds();
+    var rs=reviews.filter(function(r){return r.agency_id===a.id}).sort(function(x,y){return (y.created_at||'')<(x.created_at||'')?-1:1});
+    var vis=rs.filter(shown);
+    var h='<div><a href="#" id="back" class="small">← Volver a todas las agencias</a></div>';
+    h+='<div class="head"><h1>'+esc(a.name)+'</h1><p class="muted">'+esc(a.city||'Ciudad sin indicar')+'</p></div>';
+    h+='<div class="tabs" role="tablist">'+TABS.map(function(t){return '<button class="tab" role="tab" data-tab="'+t[0]+'" aria-selected="'+(tab===t[0])+'">'+t[1]+'</button>'}).join('')+'</div>';
+
+    if(tab==='resumen'){
+      h+='<div class="panel"><div class="row between"><div><div class="score" style="text-align:left;font-size:40px">'+fmt(by.avg)+'</div>'+stars(by.avg)+'</div><span class="muted small">'+by.n+(by.n===1?' reseña':' reseñas')+'</span></div>';
+      h+=CATS.map(function(c){var v=by.cat[c[0]];
+        return '<div class="crit"><span>'+c[1]+'</span><span class="bar"><i style="width:'+(v?v/5*100:0)+'%"></i></span><span class="num">'+fmt(v)+'</span></div>'}).join('');
+      h+='</div>';
+      var cs=contacts.filter(function(c){return c.agency_id===a.id});
+      h+='<div class="panel contact"><span class="tag">Cómo contactar</span>';
+      var any=false;
+      if(a.phone){any=true;h+=contactLine('phone',a.phone)}
+      if(a.website){any=true;h+=contactLine('web',a.website)}
+      cs.forEach(function(c){any=true;h+=contactLine(c.kind,c.value)});
+      if(!any) h+='<span class="muted">Todavía no hay datos de contacto.</span>';
+      h+='<div><button class="btn sm" id="add-contact">Añadir un dato de contacto</button></div></div>';
+      h+='<div class="row"><button class="btn primary" id="add-review">Cuenta tu experiencia</button></div>';
+    }
+
+    else if(isCat(tab)){
+      var c=CATS.filter(function(x){return x[0]===tab})[0];
+      var withData=vis.filter(function(r){return validRating(r.ratings&&r.ratings[tab])||(r.notes&&r.notes[tab])});
+      h+='<div class="panel"><div class="row between"><h2>'+c[1]+'</h2><span class="muted small">'+(by.cn[tab]||0)+' '+((by.cn[tab]||0)===1?'puntuación':'puntuaciones')+'</span></div><div class="row"><span class="score" style="font-size:34px">'+fmt(by.cat[tab])+'</span>'+stars(by.cat[tab])+'</div></div>';
+      if(!withData.length) h+='<div class="empty"><p>Nadie ha opinado sobre «'+esc(c[1].toLowerCase())+'» todavía.</p></div>';
+      h+=withData.map(function(r){
+        var v=validRating(r.ratings&&r.ratings[tab]), t=r.notes&&r.notes[tab];
+        var ph=tab==='housing'?(r.photos||[]).filter(safePhoto):[];
+        return '<div class="review"><div class="row between"><span>'+(v?stars(v)+' <strong>'+v+'/5</strong>':'<span class="muted small">Sin puntuación</span>')+'</span><span class="small muted">Anónimo · '+dateStr(r.created_at)+'</span></div>'+
+          (t?'<p class="txt">'+esc(t)+'</p>':'')+
+          (ph.length?'<div class="photos">'+ph.map(function(p,i){return '<img src="'+esc(p)+'" alt="Foto del alojamiento '+(i+1)+'" loading="lazy" data-zoom="1">'}).join('')+'</div>':'')+'</div>';
+      }).join('');
+      h+='<div class="row"><button class="btn primary" id="add-review">Cuenta tu experiencia</button></div>';
+    }
+
+    else if(tab==='fotos'){
+      var pics=[];
+      vis.forEach(function(r){(r.photos||[]).filter(safePhoto).forEach(function(p){pics.push(p)})});
+      h+='<div class="row between"><h2>Fotos del alojamiento</h2><span class="muted small">'+pics.length+(pics.length===1?' foto':' fotos')+'</span></div>';
+      if(!pics.length) h+='<div class="empty"><p>Todavía no hay fotos.</p></div>';
+      else h+='<div class="pgrid">'+pics.map(function(p,i){return '<img src="'+esc(p)+'" alt="Foto '+(i+1)+'" loading="lazy" data-zoom="1">'}).join('')+'</div>';
+      h+='<div class="row"><button class="btn primary" id="add-review">Cuenta tu experiencia</button></div>';
+    }
+
+    else {
+      h+='<div class="row between"><h2>Experiencias</h2><span class="muted small">'+rs.length+(rs.length===1?' reseña':' reseñas')+'</span></div>';
+      if(!rs.length) h+='<div class="empty"><p>Aún no hay reseñas.</p></div>';
+      h+=rs.map(function(r){return reviewCard(r,mine)}).join('');
+      h+='<div class="row"><button class="btn primary" id="add-review">Cuenta tu experiencia</button></div>';
+    }
+    $('#detail').innerHTML=h;
+  }
+
+  /* ---------- Formularios ---------- */
+  function openSheet(html){var s=$('#sheet');$('#sheet-in').innerHTML=html;s.hidden=false;var f=$('#sheet-in input,#sheet-in textarea');if(f)f.focus()}
+  function closeSheet(){$('#sheet').hidden=true;$('#sheet-in').innerHTML='';form=null}
+  function showErr(m){var e=$('#f-err');if(e){e.hidden=!m;e.textContent=m||''}}
+
+  function openAgencyForm(){
+    openSheet('<h2>Añadir una agencia nueva</h2>'+
+      
+      '<div class="field"><label for="f-name">Nombre de la agencia</label><input class="input" id="f-name" maxlength="80" autocomplete="off"></div>'+
+      '<div class="field"><label for="f-city">Ciudad o zona (opcional)</label><input class="input" id="f-city" maxlength="60" placeholder="Ej. Zaandam"></div>'+
+      '<div class="field"><label for="f-phone">Teléfono (opcional)</label><input class="input" id="f-phone" maxlength="30" inputmode="tel"></div>'+
+      '<div class="field"><label for="f-web">Página web (opcional)</label><input class="input" id="f-web" maxlength="120" inputmode="url"></div>'+
+      '<p class="err" id="f-err" hidden></p>'+
+      '<div class="row"><button class="btn primary" id="f-save">Enviar agencia</button><button class="btn ghost" id="f-cancel">Cancelar</button></div>');
+  }
+
+  function openContactForm(agencyId){
+    form={agencyId:agencyId};
+    openSheet('<h2>Añadir un dato de contacto</h2>'+
+      
+      '<div class="field"><label for="f-kind">Tipo</label><select id="f-kind">'+KINDS.map(function(k){return '<option value="'+k[0]+'">'+k[1]+'</option>'}).join('')+'</select></div>'+
+      '<div class="field"><label for="f-value">Dato</label><input class="input" id="f-value" maxlength="150" autocomplete="off"></div>'+
+      '<p class="err" id="f-err" hidden></p>'+
+      '<div class="row"><button class="btn primary" id="f-save-c">Enviar dato</button><button class="btn ghost" id="f-cancel">Cancelar</button></div>');
+  }
+
+  function openReviewForm(agencyId){
+    var a=agencies.filter(function(x){return x.id===agencyId})[0];
+    form={agencyId:agencyId,ratings:{},photos:[]};
+    var blocks=CATS.map(function(c){
+      return '<div class="block"><div class="rate"><span class="lbl">'+c[1]+'</span><span class="st" data-crit="'+c[0]+'" role="group" aria-label="'+c[1]+'">'+
+        [1,2,3,4,5].map(function(n){return '<button type="button" data-v="'+n+'" aria-label="'+n+' de 5">★</button>'}).join('')+'</span></div>'+
+        '<div class="field"><textarea class="short" id="n-'+c[0]+'" maxlength="300" placeholder="'+esc(c[2])+'" aria-label="Comentario sobre '+esc(c[1].toLowerCase())+' (opcional)"></textarea></div></div>';
+    }).join('');
+    openSheet('<h2>Tu experiencia con '+esc(a?a.name:'la agencia')+'</h2>'+
+      '<p class="small muted">Toca las estrellas. Lo que no te aplique, déjalo vacío.</p>'+blocks+
+      '<div class="field"><label for="f-text">Comentario general (opcional)</label><textarea id="f-text" maxlength="1500"></textarea></div>'+
+      '<div class="field"><span class="lbl">Fotos del alojamiento (opcional, máximo '+MAXPHOTOS+')</span><input type="file" id="f-photos" accept="image/*" multiple><div class="thumbs" id="f-thumbs"></div></div>'+
+      '<label class="check"><input type="checkbox" id="f-ok"><span>Es mi experiencia real y no incluyo datos de otras personas.</span></label>'+
+      '<p class="err" id="f-err" hidden></p>'+
+      '<div class="row"><button class="btn primary" id="f-save-r">Enviar reseña</button><button class="btn ghost" id="f-cancel">Cancelar</button></div>');
+  }
+
+  function paintStars(){
+    document.querySelectorAll('.st').forEach(function(g){
+      var v=form.ratings[g.getAttribute('data-crit')]||0;
+      g.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',+b.getAttribute('data-v')<=v)});
+    });
+  }
+  function paintThumbs(){
+    $('#f-thumbs').innerHTML=form.photos.map(function(p,i){return '<div><img src="'+p.preview+'" alt="Foto '+(i+1)+'"><button type="button" data-rmphoto="'+i+'" aria-label="Quitar foto">×</button></div>'}).join('');
+  }
+  function shrink(file){
+    return new Promise(function(res,rej){
+      var url=URL.createObjectURL(file), im=new Image();
+      im.onerror=function(){URL.revokeObjectURL(url);rej()};
+      im.onload=function(){
+        var max=1280,k=Math.min(1,max/Math.max(im.width,im.height));
+        var c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+        c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function(b){b?res({blob:b,preview:URL.createObjectURL(b)}):rej()},'image/jpeg',0.75);
+      };
+      im.src=url;
+    });
+  }
+
+  function saveAgency(){
+    var name=$('#f-name').value.trim(), city=$('#f-city').value.trim(), phone=$('#f-phone').value.trim(), web=$('#f-web').value.trim();
+    if(name.length<2) return showErr('Escribe el nombre de la agencia.');
+    var dup=agencies.filter(function(a){return a.name.trim().toLowerCase()===name.toLowerCase()})[0];
+    if(dup){closeSheet();location.hash='agencia-'+dup.id;return}
+    var btn=$('#f-save');btn.disabled=true;
+    sb.from('agencies').insert({id:uuid(),name:name,city:city,phone:phone,website:web}).then(function(r){
+      if(r.error) throw r.error;
+      closeSheet();
+      flash('Gracias. La agencia saldrá en la página cuando se revise.');
+      return load();
+    }).catch(function(e){
+      btn.disabled=false;
+      if(e&&e.code==='23505') return showErr('Esa agencia ya existe o está esperando revisión.');
+      showErr('No se pudo enviar. Inténtalo de nuevo.');
+    });
+  }
+
+  function saveContact(){
+    var kind=$('#f-kind').value, value=$('#f-value').value.trim();
+    if(value.length<3) return showErr('Escribe el dato de contacto.');
+    var agencyId=form.agencyId, btn=$('#f-save-c');btn.disabled=true;
+    sb.from('contacts').insert({agency_id:agencyId,kind:kind,value:value}).then(function(r){
+      if(r.error) throw r.error;
+      closeSheet();
+      flash('Gracias. El dato saldrá en la página cuando se revise.');
+      return load();
+    }).catch(function(){btn.disabled=false;showErr('No se pudo enviar. Inténtalo de nuevo.')});
+  }
+
+  function saveReview(){
+    var ratings={}, notes={};
+    CATS.forEach(function(c){
+      var k=c[0]; if(form.ratings[k]) ratings[k]=form.ratings[k];
+      var el=$('#n-'+k), t=el&&el.value.trim(); if(t) notes[k]=t.slice(0,300);
+    });
+    var vals=Object.keys(ratings).map(function(k){return ratings[k]});
+    if(!vals.length) return showErr('Pon nota al menos a un apartado.');
+    if(!$('#f-ok').checked) return showErr('Confirma que tu reseña describe una experiencia real.');
+    var agencyId=form.agencyId, last=Number(ls('ac-rev-'+agencyId)||0);
+    if(last&&Date.now()-last<7*864e5) return showErr('Ya enviaste una reseña de esta agencia hace poco. Espera a que se revise.');
+    var text=$('#f-text').value.trim();
+    var overall=Math.round(vals.reduce(function(s,v){return s+v},0)/vals.length*10)/10;
+    var btn=$('#f-save-r');btn.disabled=true;btn.textContent='Enviando…';
+    var id=uuid(), photos=form.photos.slice();
+    sha256(token()).then(function(h){
+      return Promise.all(photos.map(function(p,i){
+        var path=agencyId+'/'+id+'-'+i+'.jpg';
+        return sb.storage.from(BUCKET).upload(path,p.blob,{contentType:'image/jpeg'}).then(function(r){
+          if(r.error) throw r.error;
+          return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+        });
+      })).then(function(urls){
+        return sb.from('reviews').insert({id:id,agency_id:agencyId,ratings:ratings,notes:notes,overall:overall,text:text,photos:urls,token_hash:h});
+      });
+    }).then(function(r){
+      if(r&&r.error) throw r.error;
+      var m=mineIds();m.push(id);ls('ac-mine',JSON.stringify(m));ls('ac-rev-'+agencyId,String(Date.now()));
+      closeSheet();
+      flash('Gracias. Tu reseña saldrá en la página cuando se revise.');
+      return load();
+    }).catch(function(){
+      btn.disabled=false;btn.textContent='Enviar reseña';
+      showErr('No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.');
+    });
+  }
+
+  /* ---------- Eventos ---------- */
+  document.addEventListener('click',function(ev){
+    var t=ev.target, el;
+    if(t.closest('#add-agency')) return openAgencyForm();
+    if(t.closest('#add-review')) return openReviewForm(route());
+    if(t.closest('#add-contact')) return openContactForm(route());
+    if(t.closest('#back')){ev.preventDefault();location.hash='';return}
+    if((el=t.closest('[data-sort]'))){sortBy=el.getAttribute('data-sort');return render()}
+    if((el=t.closest('[data-tab]'))){tab=el.getAttribute('data-tab');return render()}
+    if((el=t.closest('[data-copy]'))){
+      var v=el.getAttribute('data-copy');
+      try{navigator.clipboard.writeText(v).then(function(){el.textContent='Copiado'},function(){el.textContent='Selecciona el texto'})}catch(e){el.textContent='Selecciona el texto'}
+      return;
+    }
+    if((el=t.closest('[data-reveal]'))){revealed[el.getAttribute('data-reveal')]=1;return render()}
+    if((el=t.closest('[data-del]'))){confirmDel=el.getAttribute('data-del');return render()}
+    if(t.closest('[data-del-no]')){confirmDel=null;return render()}
+    if((el=t.closest('[data-del-yes]'))){
+      var did=el.getAttribute('data-del-yes');confirmDel=null;el.disabled=true;
+      sb.rpc('delete_review',{p_id:did,p_token:token()}).then(function(r){
+        if(r.error) throw r.error;
+        var rv=reviews.filter(function(x){return x.id===did})[0];
+        ls('ac-mine',JSON.stringify(mineIds().filter(function(x){return x!==did})));
+        if(rv) try{localStorage.removeItem('ac-rev-'+rv.agency_id)}catch(e){}
+        return load();
+      }).catch(function(){failed='No se pudo eliminar la reseña. Inténtalo de nuevo.';render()});
+      return;
+    }
+    if((el=t.closest('[data-report]'))){
+      var rid=el.getAttribute('data-report'), key='ac-rep-'+rid;
+      if(ls(key)){el.textContent='Ya denunciada';return}
+      el.disabled=true;
+      sb.rpc('report_review',{p_id:rid}).then(function(r){
+        if(r.error) throw r.error;
+        el.textContent='Denuncia enviada';ls(key,'1');
+      }).catch(function(){el.disabled=false;el.textContent='No se pudo denunciar'});
+      return;
+    }
+    if(t.closest('#f-cancel')) return closeSheet();
+    if(t.closest('#f-save')) return saveAgency();
+    if(t.closest('#f-save-c')) return saveContact();
+    if(t.closest('#f-save-r')) return saveReview();
+    if((el=t.closest('.st button'))&&form){
+      var crit=el.parentNode.getAttribute('data-crit'), n=+el.getAttribute('data-v');
+      if(form.ratings[crit]===n) delete form.ratings[crit]; else form.ratings[crit]=n;
+      return paintStars();
+    }
+    if((el=t.closest('[data-rmphoto]'))&&form){form.photos.splice(+el.getAttribute('data-rmphoto'),1);return paintThumbs()}
+    if(t.closest('[data-zoom]')){var lb=$('#lightbox');$('img',lb).src=t.src;lb.hidden=false;return}
+    if(t.closest('#lightbox')){$('#lightbox').hidden=true;return}
+    if(t.id==='sheet') return closeSheet();
+  });
+  document.addEventListener('input',function(ev){
+    if(ev.target.id==='q'){query=ev.target.value;renderHome()}
+  });
+  document.addEventListener('change',function(ev){
+    if(ev.target.id==='f-photos'&&form){
+      var input=ev.target, files=Array.prototype.slice.call(input.files).slice(0,MAXPHOTOS-form.photos.length);
+      files.reduce(function(p,f){return p.then(function(){return shrink(f).then(function(d){if(form&&form.photos.length<MAXPHOTOS)form.photos.push(d)}).catch(function(){showErr('No se pudo leer una de las fotos.')})})},Promise.resolve())
+        .then(function(){if(form)paintThumbs();input.value=''});
+    }
+  });
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){$('#lightbox').hidden=true;if(!$('#sheet').hidden)closeSheet()}});
+  window.addEventListener('hashchange',function(){window.scrollTo(0,0);render()});
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden&&sb&&$('#sheet').hidden&&Date.now()-lastLoad>60000) load();
+  });
+
+  /* ---------- Arranque ---------- */
+  var ok=cfg.url&&/^https:\/\//.test(cfg.url)&&cfg.key&&cfg.key.indexOf('PEGA_')!==0;
+  if(!ok){
+    failed='Falta conectar la base de datos. Abre config.js y pega la URL y la clave pública de Supabase.';
+    loaded=true;render();
+  } else if(!(window.supabase&&window.supabase.createClient)){
+    failed='No se pudo cargar la librería de la base de datos. Recarga la página.';
+    loaded=true;render();
+  } else {
+    sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:false,autoRefreshToken:false}});
+    render();load();
+  }
+})();
+</script>
+</body>
+</html>

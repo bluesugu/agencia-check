@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>AgenciaCheck Admin</title>
+<style>
+:root{
+  --bg:#E9EDF1; --surface:#F7F9FB; --ink:#1E2A36; --muted:#5C6978; --line:#D3DAE2;
+  --accent:#86CBF3; --accent-ink:#0B2B42; --accent-soft:#D9EEFB; --accent-text:#16699F;
+  --star:#F2B01E; --star-off:#C9D1DA; --bad:#B3261E; --ok:#1B7F46; --shade:rgba(20,30,40,.5);
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#12181E; --surface:#1B232B; --ink:#E7EDF2; --muted:#9BA8B5; --line:#2B3640;
+  --accent:#86CBF3; --accent-ink:#0B2B42; --accent-soft:#1D2F3E; --accent-text:#8FD0F7;
+  --star:#F2B01E; --star-off:#37444F; --bad:#FF8A80; --ok:#4CC38A; --shade:rgba(0,0,0,.7); color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-top:max(20px,env(safe-area-inset-top,0px));padding-bottom:max(48px,env(safe-area-inset-bottom,0px))}
+.wrap{width:100%;max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:26px}h2{font-size:19px}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;font-weight:600;min-height:44px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{border-color:var(--bad);color:var(--bad);background:transparent}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.btn[disabled]{opacity:.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-weight:600;font-size:14px}
+.input{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;min-height:44px}
+.err{color:var(--bad);font-size:13px;font-weight:600}
+.notice{background:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:14px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:12px;color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.stars{color:var(--star);letter-spacing:1px}
+.photos{display:flex;gap:8px;flex-wrap:wrap}
+.photos img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
+.badge{display:inline-block;min-width:24px;text-align:center;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:13px;padding:1px 8px}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--muted)}
+#lightbox{position:fixed;inset:0;background:var(--shade);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
+#lightbox img{max-width:100%;max-height:100%;border-radius:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="msg" class="notice" role="status" hidden></div>
+  <section id="login" class="panel" hidden>
+    <h1>Administración</h1>
+    <p class="muted">Entra con el correo y la contraseña que creaste en Supabase.</p>
+    <form id="login-form" class="wrap" style="gap:12px">
+      <div class="field"><label for="email">Correo</label><input class="input" id="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="pass">Contraseña</label><input class="input" id="pass" type="password" autocomplete="current-password" required></div>
+      <p class="err" id="login-err" hidden></p>
+      <div><button class="btn primary" type="submit" id="login-btn">Entrar</button></div>
+    </form>
+  </section>
+  <section id="app" class="wrap" style="gap:16px" hidden></section>
+</div>
+<div id="lightbox" hidden><img alt="Foto ampliada"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+  var $=function(s,el){return (el||document).querySelector(s)};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var CATS=[['pay','Pagos'],['housing','Alojamiento'],['transport','Transporte'],['treat','Trato'],['work','Horas de trabajo']];
+  var KINDS={phone:'Teléfono',whatsapp:'WhatsApp',email:'Correo',address:'Dirección',web:'Página web'};
+  var BUCKET='alojamientos';
+  var cfg=window.AGENCIACHECK||{}, sb=null;
+  var agencies=[], reviews=[], contacts=[], asking=null, busy=false;
+
+  function say(m){var e=$('#msg');e.textContent=m;e.hidden=!m}
+  function stars(v){v=Math.round(Number(v)||0);return '<span class="stars" aria-label="'+v+' de 5">'+'★'.repeat(v)+'☆'.repeat(5-v)+'</span>'}
+  function dateStr(iso){try{return new Date(iso).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}}
+  function base(){return String(cfg.url||'').replace(/\/+$/,'')+'/storage/v1/object/public/'+BUCKET+'/'}
+  function safePhoto(u){return typeof u==='string'&&u.indexOf(base())===0}
+  function pathsOf(r){return (r.photos||[]).filter(safePhoto).map(function(u){return u.slice(base().length)})}
+  function agencyName(id){var a=agencies.filter(function(x){return x.id===id})[0];return a?a.name+(a.approved?'':' (agencia pendiente)'):'Agencia desconocida'}
+
+  function load(){
+    return Promise.all([
+      sb.from('agencies').select('id,name,city,phone,website,approved,created_at').order('created_at',{ascending:true}),
+      sb.from('reviews').select('id,agency_id,ratings,notes,overall,text,photos,reports,approved,created_at').order('created_at',{ascending:true}),
+      sb.from('contacts').select('id,agency_id,kind,value,approved,created_at').order('created_at',{ascending:true})
+    ]).then(function(r){
+      for(var i=0;i<3;i++) if(r[i].error) throw r[i].error;
+      agencies=r[0].data||[];reviews=r[1].data||[];contacts=r[2].data||[];
+      render();
+    }).catch(function(){say('No se pudieron cargar los datos. Comprueba que ejecutaste el SQL v2 y que estás conectada.')});
+  }
+
+  function actions(table,id,label){
+    var key=table+':'+id;
+    return '<div class="row"><button class="btn primary sm" data-approve="'+key+'">'+(label||'Aprobar')+'</button>'+
+      (asking===key?'<span class="small">¿Seguro?</span><button class="btn danger sm" data-reject-yes="'+key+'">Sí, rechazar</button><button class="btn sm" data-reject-no="1">No</button>':'<button class="btn danger sm" data-reject="'+key+'">Rechazar</button>')+'</div>';
+  }
+
+  function reviewItem(r,reported){
+    var h='<div class="item"><div class="row between"><strong>'+esc(agencyName(r.agency_id))+'</strong><span>'+stars(r.overall)+' <span class="small muted">'+dateStr(r.created_at)+'</span></span></div>';
+    h+='<div class="chips">'+CATS.filter(function(c){return r.ratings&&Number(r.ratings[c[0]])>=1}).map(function(c){return '<span class="chip">'+c[1]+' '+Number(r.ratings[c[0]])+'/5</span>'}).join('')+'</div>';
+    CATS.forEach(function(c){var t=r.notes&&r.notes[c[0]]; if(t) h+='<p class="small"><strong>'+c[1]+':</strong> '+esc(t)+'</p>'});
+    if(r.text) h+='<p style="white-space:pre-wrap">'+esc(r.text)+'</p>';
+    var ph=(r.photos||[]).filter(safePhoto);
+    if(ph.length) h+='<div class="photos">'+ph.map(function(p,i){return '<img src="'+esc(p)+'" alt="Foto '+(i+1)+'" data-zoom="1">'}).join('')+'</div>';
+    if(reported){
+      h+='<p class="small" style="color:var(--bad)">'+(r.reports||0)+' denuncias</p>';
+      var key='reviews:'+r.id;
+      h+='<div class="row"><button class="btn sm" data-clear="'+esc(r.id)+'">Dejarla (quitar denuncias)</button>'+
+        (asking===key?'<span class="small">¿Seguro?</span><button class="btn danger sm" data-reject-yes="'+key+'">Sí, eliminar</button><button class="btn sm" data-reject-no="1">No</button>':'<button class="btn danger sm" data-reject="'+key+'">Eliminar</button>')+'</div>';
+    } else h+=actions('reviews',r.id);
+    return h+'</div>';
+  }
+
+  function section(title,items,html,empty){
+    return '<div class="wrap" style="gap:10px"><div class="row"><h2>'+title+'</h2><span class="badge">'+items.length+'</span></div>'+(items.length?html:'<div class="empty">'+empty+'</div>')+'</div>';
+  }
+
+  function render(){
+    var pa=agencies.filter(function(a){return !a.approved});
+    var pr=reviews.filter(function(r){return !r.approved});
+    var pc=contacts.filter(function(c){return !c.approved});
+    var rep=reviews.filter(function(r){return r.approved&&(r.reports||0)>=1});
+    var h='<div class="row between"><h1>Por revisar</h1><button class="btn sm" id="logout">Salir</button></div>';
+    h+='<p class="muted small">'+agencies.filter(function(a){return a.approved}).length+' agencias y '+reviews.filter(function(r){return r.approved}).length+' reseñas publicadas.</p>';
+    h+=section('Agencias nuevas',pa,pa.map(function(a){
+      return '<div class="item"><strong>'+esc(a.name)+'</strong><span class="small muted">'+esc(a.city||'Sin ciudad')+(a.phone?' · '+esc(a.phone):'')+(a.website?' · '+esc(a.website):'')+'</span>'+actions('agencies',a.id)+'</div>';
+    }).join(''),'No hay agencias pendientes.');
+    h+=section('Reseñas nuevas',pr,pr.map(function(r){return reviewItem(r,false)}).join(''),'No hay reseñas pendientes.');
+    h+=section('Contactos nuevos',pc,pc.map(function(c){
+      return '<div class="item"><strong>'+esc(agencyName(c.agency_id))+'</strong><span>'+esc(KINDS[c.kind]||c.kind)+': '+esc(c.value)+'</span>'+actions('contacts',c.id)+'</div>';
+    }).join(''),'No hay contactos pendientes.');
+    h+=section('Reseñas denunciadas',rep,rep.map(function(r){return reviewItem(r,true)}).join(''),'Nadie ha denunciado ninguna reseña.');
+    $('#app').innerHTML=h;
+  }
+
+  function removePhotos(paths){
+    if(!paths.length) return Promise.resolve();
+    return sb.storage.from(BUCKET).remove(paths).then(function(){}).catch(function(){});
+  }
+
+  function approve(table,id){
+    return sb.from(table).update({approved:true}).eq('id',id).then(function(r){if(r.error) throw r.error});
+  }
+  function reject(table,id){
+    var pre=Promise.resolve();
+    if(table==='reviews'){var rv=reviews.filter(function(x){return x.id===id})[0];if(rv) pre=removePhotos(pathsOf(rv))}
+    if(table==='agencies'){var ps=[];reviews.filter(function(x){return x.agency_id===id}).forEach(function(x){ps=ps.concat(pathsOf(x))});pre=removePhotos(ps)}
+    return pre.then(function(){return sb.from(table).delete().eq('id',id)}).then(function(r){if(r.error) throw r.error});
+  }
+
+  document.addEventListener('click',function(ev){
+    var t=ev.target, el;
+    if((el=t.closest('[data-approve]'))){
+      if(busy) return; busy=true; el.disabled=true;
+      var p=el.getAttribute('data-approve').split(':');
+      approve(p[0],p[1]).then(load).catch(function(){say('No se pudo aprobar. Inténtalo de nuevo.')}).then(function(){busy=false});return;
+    }
+    if((el=t.closest('[data-reject]'))){asking=el.getAttribute('data-reject');return render()}
+    if(t.closest('[data-reject-no]')){asking=null;return render()}
+    if((el=t.closest('[data-reject-yes]'))){
+      if(busy) return; busy=true; el.disabled=true;
+      var q=el.getAttribute('data-reject-yes').split(':');asking=null;
+      reject(q[0],q[1]).then(load).catch(function(){say('No se pudo rechazar. Inténtalo de nuevo.')}).then(function(){busy=false});return;
+    }
+    if((el=t.closest('[data-clear]'))){
+      if(busy) return; busy=true; el.disabled=true;
+      sb.from('reviews').update({reports:0}).eq('id',el.getAttribute('data-clear')).then(function(r){if(r.error) throw r.error;return load()}).catch(function(){say('No se pudo actualizar.')}).then(function(){busy=false});return;
+    }
+    if(t.closest('#logout')){sb.auth.signOut().then(function(){show(false)});return}
+    if(t.closest('[data-zoom]')){var lb=$('#lightbox');$('img',lb).src=t.src;lb.hidden=false;return}
+    if(t.closest('#lightbox')){$('#lightbox').hidden=true}
+  });
+
+  function show(isAdmin){
+    $('#login').hidden=isAdmin;$('#app').hidden=!isAdmin;
+    if(isAdmin){say('');load()}
+  }
+  function checkAdmin(){
+    return sb.rpc('is_admin').then(function(r){
+      if(r.error) throw r.error;
+      if(r.data===true) show(true);
+      else{show(false);say('Esta cuenta no es de administrador. Revisa que añadiste tu correo a la tabla admins.')}
+    }).catch(function(){show(false);say('No se pudo comprobar la cuenta. Ejecuta el SQL v2 y vuelve a intentarlo.')});
+  }
+
+  $('#login-form').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var btn=$('#login-btn'), err=$('#login-err');err.hidden=true;btn.disabled=true;
+    sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#pass').value}).then(function(r){
+      btn.disabled=false;
+      if(r.error){err.textContent='Correo o contraseña incorrectos.';err.hidden=false;return}
+      $('#pass').value='';checkAdmin();
+    }).catch(function(){btn.disabled=false;err.textContent='No se pudo conectar. Inténtalo de nuevo.';err.hidden=false});
+  });
+
+  var ok=cfg.url&&/^https:\/\//.test(cfg.url)&&cfg.key&&cfg.key.indexOf('PEGA_')!==0;
+  if(!ok||!(window.supabase&&window.supabase.createClient)){
+    say('Falta conectar la base de datos. Revisa config.js y recarga la página.');
+  } else {
+    sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true}});
+    sb.auth.getSession().then(function(r){
+      if(r.data&&r.data.session) checkAdmin(); else show(false);
+    }).catch(function(){show(false)});
+  }
+})();
+</script>
+</body>
+</html>
